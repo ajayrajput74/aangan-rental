@@ -11,7 +11,7 @@
  async function rest(path,opts={}){await refresh();return raw('/rest/v1/'+path,opts)}
  const rpc=(name,body={})=>rest('rpc/'+name,{method:'POST',body});
  async function signIn(email,password){return storeAuth(await raw('/auth/v1/token?grant_type=password',{method:'POST',body:{email,password},token:null}))}
- async function signUp(email,password,account_type){return storeAuth(await raw('/auth/v1/signup',{method:'POST',body:{email,password,data:{account_type:account_type==='owner'?'owner':'customer'}},token:null}))}
+ async function signUp(email,password){return storeAuth(await raw('/auth/v1/signup',{method:'POST',body:{email,password},token:null}))}
  async function signOut(){try{if(session)await raw('/auth/v1/logout',{method:'POST'})}finally{put(null)}}
  async function upload(file){await refresh();if(!session)throw Error('Sign in first');if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>5*1024*1024)throw Error('Use JPG, PNG or WebP under 5 MB.');const ext={'image/jpeg':'jpg','image/png':'png','image/webp':'webp'}[file.type];const path=session.user.id+'/'+(crypto.randomUUID?crypto.randomUUID():Date.now())+'.'+ext;await raw('/storage/v1/object/property-photos/'+path,{method:'POST',body:file,headers:{'Content-Type':file.type}});return base+'/storage/v1/object/public/property-photos/'+path}
  window.AAPI={online,rest,rpc,signIn,signUp,signOut,upload,refresh,get user(){return session?.user||null}};
