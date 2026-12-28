@@ -23,3 +23,6 @@ button,.tile,.iconbtn{transition:background-color .16s ease,color .16s ease,tran
 @media(max-width:360px){#app{padding-left:12px;padding-right:12px}.hero{padding:16px}.hero h1{font-size:25px}.search input{font-size:12px}.row{gap:6px}.smallbtn{padding:7px 9px}}
 @media(min-width:600px){.category .tile{height:66px}.hero h1{font-size:37px}.hero{padding:24px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+
+/* V2.1 role workspaces */
+.role-nav{gap:2px;padding-left:4px;padding-right:4px}.role-nav button{min-width:0;padding:4px 2px;font-size:10px}.role-nav span{padding:5px 10px}.email-wrap{overflow-wrap:anywhere;min-width:0}.owner-view.ownerlist>.eyebrow,.owner-view.ownerlist>.title,.owner-view.ownerlist>.muted,.owner-view.ownerlist>.hero,.owner-view.ownerlist>.grid,.owner-view.ownerlist>.owner-requests{display:none}.owner-view.ownerrequests>.eyebrow,.owner-view.ownerrequests>.title,.owner-view.ownerrequests>.muted,.owner-view.ownerrequests>.hero,.owner-view.ownerrequests>.grid,.owner-view.ownerrequests>.owner-list{display:none}
