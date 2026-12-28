@@ -1,0 +1,9 @@
+# Google sign-in (Aangan 2.3)
+This Android app opens Google OAuth via the external browser, then returns an authorization code through `com.aangan.rent://auth/callback`. PKCE protects the code exchange. Existing email sign-in remains available.
+1. Google Auth Platform (https://console.cloud.google.com/auth/overview): create/select project, configure Branding (Aangan, support email), Audience (External; add tester Gmail addresses while testing), and basic OpenID/email/profile scopes. Create OAuth Client of type **Web application** for the Supabase-hosted OAuth flow.
+2. Google client's Authorized redirect URIs: `https://cqikbyhdbofyiuhdlqzk.supabase.co/auth/v1/callback`. No Android SHA-1 is required for this browser-based flow.
+3. In Supabase Authentication > Sign In / Providers > Google, enable Google and paste Client ID and Client Secret there. Never commit the client secret or include it in the app.
+4. Supabase Authentication > URL Configuration > Redirect URLs: add exactly `com.aangan.rent://auth/callback`. Keep existing site URL configuration.
+5. Run the V2.2 database migration 003_unified_accounts.sql if not already applied. No new SQL is required for Google OAuth.
+6. Install v2.3 and use Profile > Continue with Google. Test a first-time Gmail account, returning user, cancellation and sign-out, and the existing admin account. Admin permissions are determined by the existing database role for the authenticated user UUID, never the Google email alone. Do not manually grant new admin privileges without verifying identity.
+This uses a browser-based Google account chooser, not Android Credential Manager. The real flow requires provider configuration and device testing. Before public release configure Google consent/production status, privacy policy, and review the session security.

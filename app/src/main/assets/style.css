@@ -26,3 +26,6 @@ button,.tile,.iconbtn{transition:background-color .16s ease,color .16s ease,tran
 
 /* V2.1 role workspaces */
 .role-nav{gap:2px;padding-left:4px;padding-right:4px}.role-nav button{min-width:0;padding:4px 2px;font-size:10px}.role-nav span{padding:5px 10px}.email-wrap{overflow-wrap:anywhere;min-width:0}.owner-view.ownerlist>.eyebrow,.owner-view.ownerlist>.title,.owner-view.ownerlist>.muted,.owner-view.ownerlist>.hero,.owner-view.ownerlist>.grid,.owner-view.ownerlist>.owner-requests{display:none}.owner-view.ownerrequests>.eyebrow,.owner-view.ownerrequests>.title,.owner-view.ownerrequests>.muted,.owner-view.ownerrequests>.hero,.owner-view.ownerrequests>.grid,.owner-view.ownerrequests>.owner-list{display:none}
+
+/* Google authentication */
+.google-btn{width:100%;min-height:48px;display:flex;align-items:center;justify-content:center;gap:12px;border:1px solid #d9ddd7;border-radius:12px;background:white;color:#252b28;font-weight:600;font-size:14px;padding:12px;box-shadow:0 1px 3px #00000006}.google-btn svg{flex:none}.google-btn:active{background:#f3f5f1}.auth-divider{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:11px;margin:17px 0}.auth-divider:before,.auth-divider:after{content:'';height:1px;background:var(--line);flex:1}

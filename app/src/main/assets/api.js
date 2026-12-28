@@ -12,7 +12,29 @@
  const rpc=(name,body={})=>rest('rpc/'+name,{method:'POST',body});
  async function signIn(email,password){return storeAuth(await raw('/auth/v1/token?grant_type=password',{method:'POST',body:{email,password},token:null}))}
  async function signUp(email,password){return storeAuth(await raw('/auth/v1/signup',{method:'POST',body:{email,password},token:null}))}
- async function signOut(){try{if(session)await raw('/auth/v1/logout',{method:'POST'})}finally{put(null)}}
+ const oauthKey='aangan.google.pkce.v1', callbackUrl='com.aangan.rent://auth/callback';
+ const b64url=bytes=>btoa(String.fromCharCode(...bytes)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+ async function googleAuthorize(){
+  if(!online)throw Error('Google sign-in requires the online app.');
+  const verifier=b64url(crypto.getRandomValues(new Uint8Array(32)));
+  const challenge=b64url(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(verifier))));
+  localStorage.setItem(oauthKey,JSON.stringify({verifier,created:Date.now()}));
+  const u=new URL(base+'/auth/v1/authorize');u.searchParams.set('provider','google');u.searchParams.set('redirect_to',callbackUrl);u.searchParams.set('code_challenge',challenge);u.searchParams.set('code_challenge_method','s256');u.searchParams.set('prompt','select_account');
+  return u.href;
+ }
+ async function googleComplete(value){
+  const u=new URL(value);
+  if(u.protocol!=='com.aangan.rent:'||u.host!=='auth'||u.pathname!=='/callback'||u.username||u.password||u.hash)throw Error('Invalid Google sign-in return.');
+  let pending;try{pending=JSON.parse(localStorage.getItem(oauthKey)||'null')}catch{}
+  if(!pending||!/^[A-Za-z0-9_-]{43}$/.test(pending.verifier)||!Number.isFinite(pending.created)||Date.now()-pending.created>15*60*1000)throw Error('Google sign-in expired. Start again.');
+  if(u.searchParams.has('error')){localStorage.removeItem(oauthKey);throw Error('Google sign-in was cancelled or unavailable. Try again.')}
+  const code=u.searchParams.get('code');if(!code||code.length>2048)throw Error('Google sign-in did not return an authorization code.');
+  localStorage.removeItem(oauthKey);
+  const result=await raw('/auth/v1/token?grant_type=pkce',{method:'POST',body:{auth_code:code,code_verifier:pending.verifier},token:null});
+  if(!result?.access_token||!result?.refresh_token||!result?.user?.id)throw Error('Google sign-in could not create a session.');
+  return storeAuth(result);
+ }
+ async function signOut(){localStorage.removeItem(oauthKey);try{if(session)await raw('/auth/v1/logout',{method:'POST'})}finally{put(null)}}
  async function upload(file){await refresh();if(!session)throw Error('Sign in first');if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>5*1024*1024)throw Error('Use JPG, PNG or WebP under 5 MB.');const ext={'image/jpeg':'jpg','image/png':'png','image/webp':'webp'}[file.type];const path=session.user.id+'/'+(crypto.randomUUID?crypto.randomUUID():Date.now())+'.'+ext;await raw('/storage/v1/object/property-photos/'+path,{method:'POST',body:file,headers:{'Content-Type':file.type}});return base+'/storage/v1/object/public/property-photos/'+path}
- window.AAPI={online,rest,rpc,signIn,signUp,signOut,upload,refresh,get user(){return session?.user||null}};
+ window.AAPI={online,rest,rpc,signIn,signUp,signOut,upload,refresh,googleAuthorize,googleComplete,get user(){return session?.user||null}};
 })();
