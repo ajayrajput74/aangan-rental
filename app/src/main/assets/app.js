@@ -13,7 +13,7 @@ let db=demo?read('aangan.demo.v1',JSON.parse(JSON.stringify(seed))):{properties:
 const uid=()=>demo?(state.role==='owner'?'owner-demo':'tenant-demo'):api.user?.id;
 const save=()=>{if(demo)localStorage.setItem('aangan.demo.v1',JSON.stringify(db));localStorage.setItem('aangan.saved',JSON.stringify(saved));};
 const btn=(label,action,cls='btn',id='',disabled=false)=>`<button class="${cls}" data-action="${action}" data-id="${esc(id)}" ${disabled?'disabled':''}>${label}</button>`;
-const iconbtn=(name,action,id='',cls='iconbtn')=>`<button aria-label="${esc(action)}" class="${cls}" data-action="${action}" data-id="${esc(id)}">${ic(name)}</button>`;
+const iconbtn=(name,action,id='',cls='iconbtn')=>`<button type="button" aria-label="${esc(action==='togglepass'?'Show password':action)}" class="${cls}" data-action="${action}" data-id="${esc(id)}">${ic(name)}</button>`;
 const metric=(label,value,icon)=>`<div class="metric">${ic(icon)}<div class="value">${esc(value)}</div><small>${esc(label)}</small></div>`;
 const field=(label,content)=>`<label class="field"><span>${label}</span>${content}</label>`;
 const photo=p=>{let u=p.photo_url||({Room:'room.svg',PG:'room.svg',Flat:'flat.svg',House:'flat.svg'}[p.category]||'shop.svg');return /^(https:\/\/|data:image\/(jpeg|png|webp);base64,|room\.svg$|flat\.svg$|shop\.svg$)/.test(u)?esc(u):'flat.svg'};
